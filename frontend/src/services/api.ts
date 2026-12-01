@@ -30,6 +30,14 @@ try {
 export const getAccessToken = () => accessToken;
 export const getAuthenticatedUser = () => authenticatedUser;
 
+// Solo el rol "Administrador" puede crear/editar/activar productos y proveedores.
+// "Almacén" consulta y registra entradas, salidas y kardex. El backend es quien
+// realmente lo exige (403); esto solo oculta las opciones en pantalla.
+const normalizeRole = (rol?: string) =>
+  (rol ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim().toUpperCase();
+
+export const isAdministrator = () => normalizeRole(authenticatedUser?.rol) === 'ADMINISTRADOR';
+
 export const saveAuthSession = (session: LoginResponse) => {
   accessToken = session.accessToken;
   authenticatedUser = session.usuario;
@@ -73,6 +81,9 @@ export async function apiRequest<T>(path: string, init: RequestInit = {}): Promi
     if (response.status === 401 && path !== '/auth/login') {
       clearAuthSession();
       window.dispatchEvent(new Event('electromarket:authentication-expired'));
+    }
+    if (response.status === 403) {
+      throw new Error('No tienes permisos para realizar esta acción.');
     }
     const message = typeof payload === 'string'
       ? payload

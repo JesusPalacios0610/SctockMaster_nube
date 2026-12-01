@@ -41,7 +41,7 @@ public class AuthController {
     public AuthController(
             AuthenticationManager authenticationManager,
             JwtEncoder jwtEncoder,
-            @Value("${app.security.jwt-ttl-minutes:480}") long jwtTtlMinutes) {
+            @Value("${app.security.jwt-ttl-minutes:15}") long jwtTtlMinutes) {
         if (jwtTtlMinutes < 5 || jwtTtlMinutes > 1440) {
             throw new IllegalStateException("JWT_TTL_MINUTES debe estar entre 5 y 1440.");
         }

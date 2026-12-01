@@ -2,12 +2,9 @@ package com.proyecto.electromarket.security;
 
 import com.proyecto.electromarket.entity.Usuario;
 import org.springframework.security.core.GrantedAuthority;
-import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.userdetails.UserDetails;
 
 import java.util.Collection;
-import java.util.List;
-import java.util.Locale;
 
 public class UsuarioPrincipal implements UserDetails {
 
@@ -39,8 +36,7 @@ public class UsuarioPrincipal implements UserDetails {
 
     @Override
     public Collection<? extends GrantedAuthority> getAuthorities() {
-        String authority = "ROLE_" + rol.trim().toUpperCase(Locale.ROOT).replace(' ', '_');
-        return List.of(new SimpleGrantedAuthority(authority));
+        return Roles.authoritiesOf(rol);
     }
 
     @Override
