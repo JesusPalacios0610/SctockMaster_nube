@@ -4,6 +4,7 @@ import com.nimbusds.jose.jwk.source.ImmutableSecret;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.http.HttpMethod;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.config.Customizer;
 import org.springframework.security.config.annotation.authentication.configuration.AuthenticationConfiguration;
@@ -18,6 +19,7 @@ import org.springframework.security.oauth2.jwt.JwtEncoder;
 import org.springframework.security.oauth2.jwt.NimbusJwtDecoder;
 import org.springframework.security.oauth2.jwt.NimbusJwtEncoder;
 import org.springframework.security.oauth2.jwt.JwtValidators;
+import org.springframework.security.oauth2.server.resource.authentication.JwtAuthenticationConverter;
 import org.springframework.security.web.SecurityFilterChain;
 
 import javax.crypto.SecretKey;
@@ -51,16 +53,32 @@ public class SecurityConfig {
         return decoder;
     }
 
+    /** Convierte el claim "role" del token (Administrador / Almacén) en la autoridad ROLE_* de Spring. */
     @Bean
-    SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
+    JwtAuthenticationConverter jwtAuthenticationConverter() {
+        JwtAuthenticationConverter converter = new JwtAuthenticationConverter();
+        converter.setJwtGrantedAuthoritiesConverter(jwt -> Roles.authoritiesOf(jwt.getClaimAsString("role")));
+        return converter;
+    }
+
+    @Bean
+    SecurityFilterChain securityFilterChain(HttpSecurity http, JwtAuthenticationConverter jwtAuthenticationConverter) throws Exception {
         http
                 .csrf(AbstractHttpConfigurer::disable)
                 .cors(Customizer.withDefaults())
                 .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(authorize -> authorize
                         .requestMatchers("/api/auth/login", "/api/health", "/api/health/ready").permitAll()
-                        .anyRequest().authenticated())
-                .oauth2ResourceServer(resourceServer -> resourceServer.jwt(Customizer.withDefaults()));
+                        // Preflight de CORS
+                        .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
+                        // Ambos roles: consultas, perfil propio, entradas, salidas y generación de kardex
+                        .requestMatchers(HttpMethod.GET, "/api/**").hasAnyRole(Roles.ADMINISTRADOR_AUTH, Roles.ALMACEN_AUTH)
+                        .requestMatchers(HttpMethod.POST, "/api/entradas", "/api/salidas", "/api/kardex/generar")
+                                .hasAnyRole(Roles.ADMINISTRADOR_AUTH, Roles.ALMACEN_AUTH)
+                        // Cualquier otra escritura (productos, proveedores, estados, etc.): solo Administrador
+                        .anyRequest().hasRole(Roles.ADMINISTRADOR_AUTH))
+                .oauth2ResourceServer(resourceServer -> resourceServer
+                        .jwt(jwt -> jwt.jwtAuthenticationConverter(jwtAuthenticationConverter)));
         return http.build();
     }
 

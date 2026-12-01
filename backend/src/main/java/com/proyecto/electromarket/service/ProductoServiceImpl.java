@@ -103,7 +103,7 @@ public class ProductoServiceImpl implements ProductoService {
         existente.setPrecio(request.getPrecio());
         existente.setUbicacion(request.getUbicacion() != null ? request.getUbicacion().trim() : null);
         existente.setStockMinimo(request.getStockMinimo());
-        existente.setStockActual(request.getStockActual());
+        // El PUT NO modifica "stockActual": el stock solo cambia con entradas y salidas.
         // El PUT NO modifica "activo"
         existente.setUsuarioActualizacion(request.getIdUsuario());
 

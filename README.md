@@ -43,7 +43,7 @@ El archivo local con la contraseña está excluido de Git. Flyway crea o actuali
 
 ## Acceso
 
-El login valida el usuario en PostgreSQL y protege las rutas de inventario con tokens JWT de duración limitada. Las contraseñas se almacenan con BCrypt. La primera cuenta `ADMIN` se crea una sola vez si `usuario` está vacía, usando `APP_ADMIN_USERNAME`, `APP_ADMIN_NAME` y `APP_ADMIN_PASSWORD`. El frontend no usa credenciales fijas ni un ID de usuario de demostración.
+El login valida el usuario en PostgreSQL y protege las rutas de inventario con tokens JWT de duración limitada. Las contraseñas se almacenan con BCrypt. La primera cuenta con rol `Administrador` se crea una sola vez si `usuario` está vacía, usando `APP_ADMIN_USERNAME`, `APP_ADMIN_NAME` y `APP_ADMIN_PASSWORD`. El frontend no usa credenciales fijas ni un ID de usuario de demostración.
 
 ## Reportes
 

@@ -3,9 +3,11 @@ import { Pencil, Plus, Power, Search } from 'lucide-react';
 import { PageProps, Supplier } from '../types';
 import { supplierService, useStore } from '../services/store';
 import { Btn, Badge, Modal, Field, inp, Empty, toast } from '../components/ui';
+import { isAdministrator } from '../services/api';
 
 export default function Suppliers(_: PageProps) {
   useStore();
+  const canManage = isAdministrator();
   const [query, setQuery] = useState('');
   const [formSupplier, setFormSupplier] = useState<Supplier | null | undefined>(undefined);
   const suppliersList = supplierService
@@ -34,21 +36,23 @@ export default function Suppliers(_: PageProps) {
             onChange={(e) => setQuery(e.target.value)}
           />
         </div>
-        <Btn onClick={() => setFormSupplier(null)}>
-          <Plus size={16} />
-          Nuevo proveedor
-        </Btn>
+        {canManage && (
+          <Btn onClick={() => setFormSupplier(null)}>
+            <Plus size={16} />
+            Nuevo proveedor
+          </Btn>
+        )}
       </div>
 
       <div className="rounded-xl border border-slate-200 bg-white shadow-sm overflow-hidden">
         {!suppliersList.length ? (
-          <Empty title={query ? 'Sin resultados' : 'Sin proveedores'} text={query ? 'Prueba con otro término.' : 'Registra el primer proveedor.'} />
+          <Empty title={query ? 'Sin resultados' : 'Sin proveedores'} text={query ? 'Prueba con otro término.' : canManage ? 'Registra el primer proveedor.' : 'Aún no hay proveedores registrados.'} />
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full min-w-[850px] text-sm">
               <thead className="bg-slate-50 text-left text-xs text-slate-500">
                 <tr>
-                  {['RUC', 'Razón social', 'Contacto', 'Teléfono', 'Correo', 'Entrega', 'Estado', 'Acciones'].map((h) => (
+                  {['RUC', 'Razón social', 'Contacto', 'Teléfono', 'Correo', 'Entrega', 'Estado', ...(canManage ? ['Acciones'] : [])].map((h) => (
                     <th key={h} className="px-4 py-3 font-medium">{h}</th>
                   ))}
                 </tr>
@@ -63,22 +67,24 @@ export default function Suppliers(_: PageProps) {
                     <td className="px-4 py-3">{supplier.email || '—'}</td>
                     <td className="px-4 py-3">{supplier.lead ? `${supplier.lead} días` : '—'}</td>
                     <td className="px-4 py-3"><Badge t={supplier.active ? 'Activo' : 'Inactivo'} /></td>
-                    <td className="whitespace-nowrap px-4 py-3 text-right">
-                      <button
-                        aria-label={`Editar ${supplier.name}`}
-                        className="p-2 text-slate-500 hover:text-blue-600"
-                        onClick={() => setFormSupplier(supplier)}
-                      >
-                        <Pencil size={16} />
-                      </button>
-                      <button
-                        aria-label={`${supplier.active ? 'Inactivar' : 'Activar'} ${supplier.name}`}
-                        className={`p-2 ${supplier.active ? 'text-slate-500 hover:text-red-600' : 'text-slate-500 hover:text-emerald-600'}`}
-                        onClick={() => void toggleSupplier(supplier)}
-                      >
-                        <Power size={16} />
-                      </button>
-                    </td>
+                    {canManage && (
+                      <td className="whitespace-nowrap px-4 py-3 text-right">
+                        <button
+                          aria-label={`Editar ${supplier.name}`}
+                          className="p-2 text-slate-500 hover:text-blue-600"
+                          onClick={() => setFormSupplier(supplier)}
+                        >
+                          <Pencil size={16} />
+                        </button>
+                        <button
+                          aria-label={`${supplier.active ? 'Inactivar' : 'Activar'} ${supplier.name}`}
+                          className={`p-2 ${supplier.active ? 'text-slate-500 hover:text-red-600' : 'text-slate-500 hover:text-emerald-600'}`}
+                          onClick={() => void toggleSupplier(supplier)}
+                        >
+                          <Power size={16} />
+                        </button>
+                      </td>
+                    )}
                   </tr>
                 ))}
               </tbody>
@@ -87,7 +93,7 @@ export default function Suppliers(_: PageProps) {
         )}
       </div>
 
-      {formSupplier !== undefined && (
+      {canManage && formSupplier !== undefined && (
         <SupplierForm supplier={formSupplier} onClose={() => setFormSupplier(undefined)} />
       )}
     </div>

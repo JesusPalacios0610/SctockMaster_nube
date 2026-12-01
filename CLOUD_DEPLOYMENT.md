@@ -27,7 +27,7 @@ El costo previsto es US$0. Render indica que las bases gratuitas vencen a los 30
 | `APP_CORS_ALLOWED_ORIGINS` | Dominio HTTPS del frontend, sin ruta ni barra final. |
 | `JPA_SHOW_SQL` | Mantener `false` en producción. |
 | `JWT_SECRET` | Render lo genera como secreto Base64 de 32 bytes. |
-| `JWT_TTL_MINUTES` | Duración del token; el Blueprint define 480 minutos. |
+| `JWT_TTL_MINUTES` | Duración del token; el Blueprint define 15 minutos (RNF02). |
 | `APP_ADMIN_USERNAME` | Usuario inicial, solo se usa si la tabla está vacía. |
 | `APP_ADMIN_NAME` | Nombre para la cuenta inicial. |
 | `APP_ADMIN_PASSWORD` | Secreto solicitado al crear el Blueprint; mínimo 12 bytes UTF-8. |

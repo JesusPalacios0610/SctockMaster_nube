@@ -50,6 +50,6 @@ public class AdminAccountInitializer implements ApplicationRunner {
             throw new IllegalStateException("APP_ADMIN_PASSWORD debe tener entre 12 y 72 bytes UTF-8.");
         }
 
-        usuarioRepository.save(new Usuario(name, username, passwordEncoder.encode(password), "ADMIN"));
+        usuarioRepository.save(new Usuario(name, username, passwordEncoder.encode(password), Roles.ADMINISTRADOR));
     }
 }

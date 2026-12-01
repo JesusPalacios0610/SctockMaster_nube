@@ -3,11 +3,13 @@ import { Plus, Search, Pencil, Eye, X } from 'lucide-react';
 import { PageProps, Product } from '../types';
 import { productService, inventoryService, status, money, useStore } from '../services/store';
 import { Btn, Badge, Modal, Field, inp, Empty, toast } from '../components/ui';
+import { isAdministrator } from '../services/api';
 
 const getProductStatus = (p: Product) => (p.active ? status(p) : 'Inactivo');
 
 export default function Products({ go, ctx }: PageProps) {
   useStore();
+  const canManage = isAdministrator();
   const allProducts = productService.list();
 
   // Estados de filtros y modales
@@ -97,10 +99,12 @@ export default function Products({ go, ctx }: PageProps) {
           </Btn>
         )}
 
-        <Btn onClick={() => setFormProduct(null)}>
-          <Plus size={16} />
-          Nuevo producto
-        </Btn>
+        {canManage && (
+          <Btn onClick={() => setFormProduct(null)}>
+            <Plus size={16} />
+            Nuevo producto
+          </Btn>
+        )}
       </div>
 
       {/* Contenedor de la Tabla / Listado */}
@@ -147,13 +151,15 @@ export default function Products({ go, ctx }: PageProps) {
                         >
                           <Eye size={16} />
                         </button>
-                        <button
-                          aria-label={'Editar ' + p.name}
-                          className="p-2 text-slate-500 hover:text-blue-600"
-                          onClick={() => setFormProduct(p)}
-                        >
-                          <Pencil size={16} />
-                        </button>
+                        {canManage && (
+                          <button
+                            aria-label={'Editar ' + p.name}
+                            className="p-2 text-slate-500 hover:text-blue-600"
+                            onClick={() => setFormProduct(p)}
+                          >
+                            <Pencil size={16} />
+                          </button>
+                        )}
                       </td>
                     </tr>
                   ))}
@@ -187,7 +193,7 @@ export default function Products({ go, ctx }: PageProps) {
       </div>
 
       {/* Modal de Formulario (Crear / Editar) */}
-      {formProduct !== undefined && (
+      {canManage && formProduct !== undefined && (
         <ProductForm p={formProduct} onClose={() => setFormProduct(undefined)} />
       )}
 
@@ -240,24 +246,28 @@ export default function Products({ go, ctx }: PageProps) {
           </ul>
 
           <div className="mt-5 flex flex-wrap gap-2 pt-3 border-t border-slate-100">
-            <Btn v="s" onClick={() => { setViewProduct(null); setFormProduct(currentView); }}>Editar</Btn>
+            {canManage && (
+              <Btn v="s" onClick={() => { setViewProduct(null); setFormProduct(currentView); }}>Editar</Btn>
+            )}
             <Btn v="s" onClick={() => go('entradas', { productId: currentView.id })}>Registrar entrada</Btn>
             <Btn v="s" onClick={() => go('salidas', { productId: currentView.id })}>Registrar salida</Btn>
             <Btn onClick={() => go('kardex', { productId: currentView.id })}>Ver Kardex</Btn>
-            <Btn
-              v="d"
-              className="sm:ml-auto"
-              onClick={async () => {
-                try {
-                  await productService.toggle(currentView.id);
-                  toast(currentView.active ? 'Producto inactivado' : 'Producto activado');
-                } catch (error) {
-                  toast(error instanceof Error ? error.message : 'No se pudo actualizar el producto.', true);
-                }
-              }}
-            >
-              {currentView.active ? 'Inactivar' : 'Activar'}
-            </Btn>
+            {canManage && (
+              <Btn
+                v="d"
+                className="sm:ml-auto"
+                onClick={async () => {
+                  try {
+                    await productService.toggle(currentView.id);
+                    toast(currentView.active ? 'Producto inactivado' : 'Producto activado');
+                  } catch (error) {
+                    toast(error instanceof Error ? error.message : 'No se pudo actualizar el producto.', true);
+                  }
+                }}
+              >
+                {currentView.active ? 'Inactivar' : 'Activar'}
+              </Btn>
+            )}
           </div>
         </Modal>
       )}
